@@ -3,7 +3,7 @@
 // lifecycle error codes. Prints one RESULT line; the suite asserts each page's own state.
 // The select page's dropdowns aren't built to web standards, so the script gives the tab the
 // page's custom parts map, from the author's own module (./parts.ts).
-// @permissions browser read=../forms/files,parts.ts
+// @permissions browser sites=localhost,127.0.0.1 read=../forms/files,parts.ts
 import { FieldError, tabs } from "tranquil/automation";
 import { customParts } from "./parts.ts";
 

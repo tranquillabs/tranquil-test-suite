@@ -1,5 +1,5 @@
 // sdk-permissions fixture: granted only `tabs`. Reading fields works; filling needs `forms`.
-// @permissions tabs
+// @permissions tabs sites=localhost
 import { tabs } from "tranquil/automation";
 
 const tab = await tabs.find(/\/forms\/text\.html/);

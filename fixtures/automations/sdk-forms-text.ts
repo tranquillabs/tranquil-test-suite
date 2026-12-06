@@ -1,7 +1,7 @@
 // Fixture automation for the sdk-forms-text suite: drives fixtures/forms/text.html through the
 // form API and prints one RESULT line. The suite asserts the form library's own state, not this
 // script's report.
-// @permissions browser
+// @permissions browser sites=localhost
 import { FieldError, tabs } from "tranquil/automation";
 
 const tab = await tabs.find(/\/forms\/text\.html/);
