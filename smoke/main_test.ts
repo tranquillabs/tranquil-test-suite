@@ -29,6 +29,7 @@ import { sdkFormsMore } from "./suites/sdk-forms-more.ts";
 import { sdkPermissions } from "./suites/sdk-permissions.ts";
 import { sdkGuards } from "./suites/sdk-guards.ts";
 import { sdkCustomParts } from "./suites/sdk-custom-parts.ts";
+import { workbookTabs } from "./suites/workbook-tabs.ts";
 
 Deno.test("Tranquil UI smoke", async (t) => {
   const app = await launch();
@@ -108,6 +109,10 @@ Deno.test("Tranquil UI smoke", async (t) => {
       await t.step(
         "Automation SDK: custom parts maps, Check Custom Parts, Map Custom Parts",
         () => sdkCustomParts(cdp),
+      );
+      await t.step(
+        "Workbooks: a browser step works in the pane to the right; Edit and Agent modes",
+        () => workbookTabs(cdp),
       );
     } finally {
       cdp.close();

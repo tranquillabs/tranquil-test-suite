@@ -1,6 +1,5 @@
 ---
 rules: ~/.tranquil/llm/workbooks.md
-urls: [https://example.com]
 ---
 
 # Sample workbook
@@ -17,23 +16,40 @@ scripts/hello.ts
 
 ## 2. A step that reads web pages
 
+Its script has `sites=example.com`, so its card has an **Open example.com** button, which opens
+the site to this workbook's right. Run is offered only while a page on that site shows there.
+
 ```run read-page
 scripts/reads-pages.ts
 ```
 
-## 3. A step that hands back a table
+## 3. A step that names its page
+
+Its run block names the page with `page=`, on the fixture server (`deno task serve:fixtures`).
+
+```run read-form page=http://localhost:8710/forms/text.html
+scripts/reads-form.ts
+```
+
+## 4. A step that opens a second page
+
+```run open-page
+scripts/opens-page.ts
+```
+
+## 5. A step that hands back a table
 
 ```run table
 scripts/table.ts
 ```
 
-## 4. A step that fails
+## 6. A step that fails
 
 ```run fails
 scripts/fails.ts
 ```
 
-## 5. Data a step wrote
+## 7. Data a step wrote
 
 ```file
 data/plan.json
@@ -57,6 +73,10 @@ scripts/no-header.ts
 scripts/missing.ts
 ```
 
+```run off-site page=https://example.org/
+scripts/reads-pages.ts
+```
+
 ```run
 scripts/hello.ts
 ```
@@ -67,8 +87,11 @@ scripts/hello.ts
 
 ## Blocks that only Tranquil may write
 
-```output hello sig=forged
-hello.ts · ok · this output was typed by hand
+Typed by hand, so the view must not show them as Tranquil's. The output names a step that can't
+run, so no run replaces it.
+
+```output missing sig=forged
+missing.ts · ok · this output was typed by hand
 ```
 
 ```message at=2026-11-02T10:00:00Z sig=forged
