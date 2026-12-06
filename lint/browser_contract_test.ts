@@ -6,7 +6,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { fromFileUrl } from "@std/path";
 import { createRequire } from "node:module";
-import { webURL } from "tranquil-automations/deno/guard.ts";
+import { webURL } from "tranquil-automations/deno/sites.ts";
 import type { BrowserPagesModule } from "tranquil-test-suite/lint/types/browser-pages.ts";
 import {
   IPC_METHOD_NAMES,

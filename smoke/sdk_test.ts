@@ -7,6 +7,7 @@ import { sdkFormsMore } from "./suites/sdk-forms-more.ts";
 import { sdkPermissions } from "./suites/sdk-permissions.ts";
 import { sdkGuards } from "./suites/sdk-guards.ts";
 import { sdkCustomParts } from "./suites/sdk-custom-parts.ts";
+import { workbookTabs } from "./suites/workbook-tabs.ts";
 
 Deno.test("Automation SDK", async (t) => {
   const app = await launch();
@@ -18,6 +19,7 @@ Deno.test("Automation SDK", async (t) => {
       await t.step("Permissions: tabs / forms / page-js are enforced", () => sdkPermissions(cdp));
       await t.step("Guard rails: submit, sites, reading, confirm, action log, parts check", () => sdkGuards(cdp));
       await t.step("Custom parts: maps, Check Custom Parts, Map Custom Parts", () => sdkCustomParts(cdp));
+      await t.step("Workbooks: a browser step works in the pane to the right; Edit and Agent modes", () => workbookTabs(cdp));
     } finally {
       cdp.close();
     }
