@@ -138,14 +138,27 @@ export async function sdkCustomParts(cdp: Cdp): Promise<void> {
     await cdp.evalInAtom(
       `atom.workspace.open(${JSON.stringify(partsPage)}).then(() => true)`,
     );
-    const draft = await cdp.evalInAtom<string>(`(async () => {
-      const limit = new Promise((_, reject) => setTimeout(() => reject(new Error("Map Custom Parts took over 60 s")), 60000));
-      await Promise.race([${mainModule}.mapCustomParts(), limit]);
-      const editor = atom.workspace.getActiveTextEditor();
-      const text = editor ? editor.getText() : "";
-      if (editor) editor.destroy();
-      return text;
-    })()`);
+    const opened: { draft: string; scrolledTo: number } = JSON.parse(
+      await cdp.evalInAtom<string>(`(async () => {
+        const limit = new Promise((_, reject) => setTimeout(() => reject(new Error("Map Custom Parts took over 60 s")), 60000));
+        await Promise.race([${mainModule}.mapCustomParts(), limit]);
+        const editor = atom.workspace.getActiveTextEditor();
+        if (!editor) return JSON.stringify({ draft: "", scrolledTo: 0 });
+        const draft = editor.getText();
+        // Longer than any pane, whatever this page's draft came to.
+        const laidOut = () => new Promise((resolve) => setTimeout(resolve, 300));
+        editor.setText(draft + "\\n".repeat(500));
+        await laidOut();
+        editor.getElement().setScrollTop(200);
+        await laidOut();
+        const scrolledTo = editor.getElement().getScrollTop();
+        editor.destroy();
+        return JSON.stringify({ draft, scrolledTo });
+      })()`),
+    );
+    const draft = opened.draft;
+    // An editor that grows to the height of its text is cut off by its pane and cannot scroll.
+    assertEquals(opened.scrolledTo, 200, "the draft's editor scrolls when its text is longer than its pane");
     if (Deno.env.get("SMOKE_DEBUG_SDK")) {
       console.log(draft, bare.output, checked.output);
     }
