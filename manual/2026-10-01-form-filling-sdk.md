@@ -97,7 +97,7 @@ Never fill and never submit a live form here.
   ```ts
   // Tranquil automation. Rules for writing and changing it: ~/.tranquil/llm/writing-automations.md
   // Lists the form fields of the web page showing beside it, without changing anything.
-  // @permissions tabs
+  // @permissions tabs sites=*
   import { tabs } from "tranquil/automation";
 
   const tab = await tabs.active();

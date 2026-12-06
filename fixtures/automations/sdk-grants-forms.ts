@@ -1,6 +1,6 @@
 // sdk-permissions fixture: granted only `forms` (which implies `tabs`). Filling works; running
 // page code needs `page-js` and is refused before it reaches the page.
-// @permissions forms
+// @permissions forms sites=localhost
 import { tabs } from "tranquil/automation";
 
 const tab = await tabs.find(/\/forms\/text\.html/);
