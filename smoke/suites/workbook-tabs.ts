@@ -10,6 +10,7 @@ import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import type { Cdp } from "../lib/cdp.ts";
 import { serveFixtures } from "../lib/fixture-server.ts";
 import { approve } from "../lib/sdk.ts";
+import { closeTabs, workbookCards } from "../lib/workbook.ts";
 
 const HEADER = "// Tranquil automation. Rules for writing and changing it: ~/.tranquil/llm/writing-automations.md\n";
 
@@ -58,16 +59,7 @@ export async function workbookTabs(cdp: Cdp): Promise<void> {
     await cdp.evalInAtom(`atom.workspace.open(${JSON.stringify(`${server.page}/forms/upload.html`)}).then(() => true)`);
     await cdp.evalInAtom(`atom.workspace.open(${JSON.stringify(doc)}).then(() => true)`);
 
-    // The workbook view's pane, and a step's card and buttons inside the view's shadow root.
-    const VIEW = `atom.workspace.getPaneItems().find((i) => !atom.workspace.isTextEditor(i) && typeof i.getURI === "function" && i.getURI() === ${JSON.stringify(doc)})`;
-    const card = (script: string) =>
-      `[...(${VIEW}).element.shadowRoot.querySelectorAll(".card")].find((c) => c.querySelector(".font-mono")?.textContent === ${JSON.stringify(script)})`;
-    const button = (script: string, label: string) =>
-      `[...((${card(script)})?.querySelectorAll("button") ?? [])].find((b) => b.textContent.trim() === ${JSON.stringify(label)})`;
-    const click = async (script: string, label: string) => {
-      await cdp.waitFor(`(() => { const b = ${button(script, label)}; return !!b && !b.disabled; })()`);
-      await cdp.evalInAtom(`((${button(script, label)}).click(), true)`);
-    };
+    const { button, click, text: cardText, output: outputOf } = workbookCards(cdp, doc);
     const layout = () =>
       cdp.evalInAtom<string>(`(() => {
         const name = (i) => (i && ((i.getURL && i.getURL()) || (i.getPath && i.getPath()) || i.constructor.name)) || "";
@@ -77,25 +69,12 @@ export async function workbookTabs(cdp: Cdp): Promise<void> {
           activePane: panes.indexOf(atom.workspace.getCenter().getActivePane()),
         });
       })()`).then((json): Layout => JSON.parse(json));
-    const outputOf = async (stepId: string) => {
-      const mark = `${fence}output ${stepId} `;
-      for (let i = 0; i < 150; i++) {
-        const text = await Deno.readTextFile(doc);
-        const at = text.indexOf(mark);
-        if (at >= 0) return text.slice(at, text.indexOf(`\n${fence}\n`, at));
-        await new Promise((r) => setTimeout(r, 200));
-      }
-      throw new Error(`no output for ${stepId} after 30 s:\n${await Deno.readTextFile(doc)}`);
-    };
 
     // Nothing to the right yet: the card says so, offers its page, and Run is off.
     const openLabel = `Open ${new URL(page).host}/forms/text.html`;
     await cdp.waitFor(`!!(${button("scripts/reads-form.ts", openLabel)})`);
     assertEquals(await cdp.evalInAtom<boolean>(`(${button("scripts/reads-form.ts", "Run")}).disabled`), true);
-    assertStringIncludes(
-      await cdp.evalInAtom<string>(`(${card("scripts/reads-form.ts")}).textContent`),
-      "This step uses the browser. Open its page with the button above.",
-    );
+    assertStringIncludes(await cardText("scripts/reads-form.ts"), "This step uses the browser. Open its page with the button above.");
     const before = await layout();
     assertEquals(before.panes.length, 1, "one pane to start with");
 
@@ -145,15 +124,7 @@ export async function workbookTabs(cdp: Cdp): Promise<void> {
     assert(await cdp.evalInAtom<boolean>(`!!(${control("Edit Workbook")})`));
   } finally {
     // Close what this opened, so later suites start from one pane.
-    await cdp.evalInAtom(`(async () => {
-      for (const pane of atom.workspace.getCenter().getPanes()) {
-        for (const item of pane.getItems()) {
-          const uri = (item.getURL && item.getURL()) || (item.getPath && item.getPath()) || "";
-          if (uri.startsWith(${JSON.stringify(server.page)}) || uri.startsWith(${JSON.stringify(dir)})) await pane.destroyItem(item, true);
-        }
-      }
-      return true;
-    })()`).catch(() => {});
+    await closeTabs(cdp, [server.page, dir]);
     await server.close();
     await Deno.remove(dir, { recursive: true });
   }
