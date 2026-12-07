@@ -8,6 +8,7 @@ import { sdkPermissions } from "./suites/sdk-permissions.ts";
 import { sdkGuards } from "./suites/sdk-guards.ts";
 import { sdkCustomParts } from "./suites/sdk-custom-parts.ts";
 import { workbookTabs } from "./suites/workbook-tabs.ts";
+import { workbookPrompts } from "./suites/workbook-prompts.ts";
 
 Deno.test("Automation SDK", async (t) => {
   const app = await launch();
@@ -20,6 +21,7 @@ Deno.test("Automation SDK", async (t) => {
       await t.step("Guard rails: submit, sites, reading, confirm, action log, parts check", () => sdkGuards(cdp));
       await t.step("Custom parts: maps, Check Custom Parts, Map Custom Parts", () => sdkCustomParts(cdp));
       await t.step("Workbooks: a browser step works in the pane to the right; Edit and Agent modes", () => workbookTabs(cdp));
+      await t.step("Workbooks: a step's permissions prompt, ui.confirm and ui.notify show in its card", () => workbookPrompts(cdp));
     } finally {
       cdp.close();
     }

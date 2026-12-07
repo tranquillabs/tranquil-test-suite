@@ -49,7 +49,23 @@ scripts/table.ts
 scripts/fails.ts
 ```
 
-## 7. Data a step wrote
+## 7. A step that needs your approval
+
+Its script reads a file, which it must be allowed to do. The first Run asks in the card.
+
+```run read-plan
+scripts/reads-plan.ts
+```
+
+## 8. A step that asks before it acts
+
+Its script asks a question three seconds after it starts, then says what it did.
+
+```run asks-first
+scripts/asks-first.ts
+```
+
+## 9. Data a step wrote
 
 ```file
 data/plan.json

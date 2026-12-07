@@ -4,7 +4,7 @@
 // the person says yes), `sites=` keeps a script on its sites, reading needs
 // no page-js, ui.confirm with nobody answering is false, every action is logged, the result is
 // handed back, and a parts check types nothing.
-import { assert, assertEquals, assertMatch } from "@std/assert";
+import { assert, assertEquals, assertMatch, assertStringIncludes } from "@std/assert";
 import type { Cdp } from "../lib/cdp.ts";
 import { serveFixtures } from "../lib/fixture-server.ts";
 import { fixtureState, openFixture, resultOf, runAutomation } from "../lib/sdk.ts";
@@ -47,6 +47,7 @@ export async function sdkGuards(cdp: Cdp): Promise<void> {
     assertMatch(out.clickSubmitNamed, /^not_permitted: .*looks like it sends the form/);
     assertMatch(out.gotoElsewhere, /^not_permitted: .*may act only on localhost/);
     assertEquals(out.confirm, false, "nobody answered, so no");
+    assertStringIncludes(run.output, "Asked: Fixture question nobody answers\nAnswer: not allowed", "the question and its answer are on record");
     assertEquals((await fixtureState<GuardsState>(cdp, "/forms/guards.html")).submitted, 0, "nothing was sent");
     assertEquals(run.result, out, "context.result reaches the run record");
     const verbs = (run.actions ?? []).map((a) => `${a.verb}:${a.outcome}`);
@@ -55,8 +56,8 @@ export async function sdkGuards(cdp: Cdp): Promise<void> {
 
     // With `submit`, the same click is refused until the person says yes; the test answers Allow.
     const asking = runAutomation(cdp, `${root}/fixtures/automations/sdk-guards-submit.ts`);
-    // The title is Markdown with the script's name escaped (UiCap.confirm), so it shows as written.
-    const title = JSON.stringify("sdk\\-guards\\-submit\\.ts asks:");
+    // The toast's title is Markdown, so it is escaped (lib/run-prompts.js) and shows as written.
+    const title = JSON.stringify("sdk\\-guards\\-submit\\.ts asks\\:");
     const question = `atom.notifications.getNotifications().find((n) => n.getMessage() === ${title} && !n.isDismissed())`;
     await cdp.waitFor(`!!(${question})`, { timeout: 30000 });
     await cdp.evalInAtom(`((n) => (n.getOptions().buttons.find((b) => b.text === "Allow").onDidClick(), true))(${question})`);
