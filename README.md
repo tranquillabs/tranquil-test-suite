@@ -34,8 +34,15 @@ What it isolates: a throwaway `ATOM_HOME` (seeded from `smoke/atom-home/config.c
 to `tranquil-business-dark`) and `--user-data-dir`, plus `TRANQUIL_VERIFY=1` so only this repo
 opens as the project (never `tranquil-client`). It mirrors `tranquil-client`'s `scripts/verify.js`.
 
-Add a check: write a `smoke/suites/<name>.ts` exporting `async (cdp) => void`, then register a
-`t.step(...)` in `smoke/main_test.ts`.
+Run only some suites by naming them after the task; a suite's name is its file's in
+`smoke/suites/`, without `.ts`:
+
+```sh
+deno task test workbook-tabs sdk-guards
+```
+
+Add a check: write a `smoke/suites/<name>.ts` exporting `async (cdp) => void`, then add it to
+`SUITES` in `smoke/suite-list.ts`.
 
 Fixtures the app runs as automations use Tranquil's own config (`$ATOM_HOME/automations/deno.json`),
 like every script: the runner never picks up this repo's `deno.json`.
@@ -45,7 +52,7 @@ like every script: the runner never picks up this repo's `deno.json`.
 | Path | What it's for |
 | --- | --- |
 | `fixtures/` | Tracked sample files and folders that give the tree-view, tabs and file icons real content to render. The smoke suites open these. |
-| `smoke/` | Deno smoke tests: `main_test.ts` and `sdk_test.ts` (runners), `lib/` (launch and CDP client), `suites/` (one file per feature), `atom-home/config.cson` (fixed config). |
+| `smoke/` | Deno smoke tests: `main_test.ts` and `sdk_test.ts` (runners), `suite-list.ts` (every suite, once), `lib/` (launch and CDP client), `suites/` (one file per feature), `atom-home/config.cson` (fixed config). |
 | `conformance/` | WPT accessible-name conformance for the automation SDK, with its test data. |
 | `lint/` | The security lint (`deno task lint:security`). |
 | `manual/` | Checklists for trying a step by hand in the dev app, one per step, dated: `YYYY-MM-DD-<topic>.md`. |
