@@ -11,9 +11,12 @@ Everything here is in **Tranquil Studio**, started with `yarn start` in tranquil
 ## Setup
 
 - [ ] **Window: Reload** (⌃⌥⌘L), so the changed package code loads.
-- [ ] Work on a fresh copy, in a folder not used before, so none of its scripts is approved yet.
-  In a terminal:
-  `cp -R ~/Documents/Tranquil/Repos/tranquil-test-suite/fixtures/workbooks ~/Desktop/workbooks-prompts`
+- [ ] Work on a fresh copy, so none of its scripts is approved yet. In a terminal:
+  `rm -rf ~/Desktop/workbooks-prompts && cp -R ~/Documents/Tranquil/Repos/tranquil-test-suite/fixtures/workbooks ~/Desktop/workbooks-prompts`
+- [ ] **If this checklist was run before:** an approval is kept by the script's path, and
+  outlives the folder, so the steps below would run without asking. Forget the old approvals
+  with the palette's **SDK: Revoke All Permissions**. Every script of yours then asks once more
+  on its next run.
 - [ ] Close every browser tab and extra pane, so the window has one pane.
 - [ ] **File > Open…** `~/Desktop/workbooks-prompts/sample.workbook.md`.
 
