@@ -5,7 +5,9 @@
 //   - the run acts on that tab, and a tab the script opens lands in the same pane, in front, with
 //     focus still on the workbook; tabs.all() sees that pane's tabs only;
 //   - the pane control swaps the workbook tab to its Markdown (Edit) and back (Agent) in place,
-//     and the Markdown preview control stays off a workbook's editor.
+//     and the Markdown preview control stays off a workbook's editor;
+//   - in the file explorer a workbook has its own icon, which its tab shows too, and no Markdown
+//     Preview item in its context menu.
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import type { Cdp } from "../lib/cdp.ts";
 import { serveFixtures } from "../lib/fixture-server.ts";
@@ -122,6 +124,63 @@ export async function workbookTabs(cdp: Cdp): Promise<void> {
     await cdp.waitFor(`!atom.workspace.isTextEditor(atom.workspace.getCenter().getPanes()[0].getActiveItem())`);
     assertEquals(await front(), [false, doc, index, count], "Agent: the workbook view, in the same place");
     assert(await cdp.evalInAtom<boolean>(`!!(${control("Edit Workbook")})`));
+
+    // In the file explorer a workbook isn't a Markdown document. It has an icon of its own, which
+    // its tab shows too. The explorer's icons are tranquil-theme-icons', which repeats the name
+    // rule tranquil-automations opened this file by, so this holds the two together.
+    const plain = `${dir}/notes.md`;
+    const iconOf = (file: string) =>
+      cdp.evalInAtom<string>(
+        `atom.packages.getActivePackage("tranquil-theme-icons").mainModule.provideFileIcons().iconClassForPath(${JSON.stringify(file)})`,
+      );
+    assertEquals([await iconOf(doc), await iconOf(plain)], ["icon-workbook", "icon-markdown"]);
+    assertEquals(
+      await cdp.evalInAtom<boolean>(
+        `atom.workspace.getCenter().getPanes()[0].getElement().querySelector(".tab-bar .tab.active .title").classList.contains("icon-workbook")`,
+      ),
+      true,
+      "the workbook's tab has the same icon",
+    );
+
+    // An element shaped like an explorer row for a file, in the window: how its icon is drawn,
+    // and whether each Markdown Preview item in its context menu would show.
+    type Row = { font: string; color: string; preview: boolean[] };
+    const explorerRow = async (file: string): Promise<Row> => {
+      const icon = await iconOf(file);
+      return JSON.parse(
+        await cdp.evalInAtom<string>(`(() => {
+          const tree = document.createElement("div");
+          tree.className = "tree-view";
+          const entry = document.createElement("li");
+          entry.className = "file";
+          const row = document.createElement("span");
+          row.className = ${JSON.stringify(`name icon ${icon}`)};
+          row.dataset.name = ${JSON.stringify(file.split("/").pop())};
+          entry.append(row);
+          tree.append(entry);
+          atom.views.getView(atom.workspace).append(tree);
+          try {
+            const drawn = getComputedStyle(row, "::before");
+            const items = atom.contextMenu.templateForElement(row).filter((i) => i.label === "Markdown Preview");
+            return JSON.stringify({
+              font: drawn.fontFamily,
+              color: drawn.color,
+              preview: items.map((i) => i.visible !== false),
+            });
+          } finally {
+            tree.remove();
+          }
+        })()`),
+      );
+    };
+    const [workbookRow, plainRow] = [await explorerRow(doc), await explorerRow(plain)];
+    // Drawn from the icon font, so the stylesheet knows the workbook's class, and in a color that
+    // isn't Markdown's gray. Which glyph and which color are looks, left to the manual checklist.
+    assertStringIncludes(workbookRow.font, "codicon");
+    assert(workbookRow.color !== plainRow.color, `a color of its own, not ${plainRow.color}`);
+    // And no Markdown Preview in its context menu, which would draw it as plain Markdown.
+    assertEquals(workbookRow.preview, [false], "hidden on a workbook");
+    assertEquals(plainRow.preview, [true], "still offered on plain Markdown");
   } finally {
     // Close what this opened, so later suites start from one pane.
     await closeTabs(cdp, [server.page, dir]);
