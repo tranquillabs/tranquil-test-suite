@@ -24,6 +24,7 @@ import { sdkGuards } from "./suites/sdk-guards.ts";
 import { sdkCustomParts } from "./suites/sdk-custom-parts.ts";
 import { workbookTabs } from "./suites/workbook-tabs.ts";
 import { workbookPrompts } from "./suites/workbook-prompts.ts";
+import { workbookTemplates } from "./suites/workbook-templates.ts";
 
 export interface Suite {
   /** Its file's name in smoke/suites/, without `.ts`: what a run is narrowed to by. */
@@ -75,5 +76,11 @@ export const SUITES: Suite[] = [
     title: "Workbooks: a step's permissions prompt, ui.confirm and ui.notify show in its card",
     sdk: true,
     run: workbookPrompts,
+  },
+  {
+    id: "workbook-templates",
+    title: "Workbooks: a template's form takes typing, makes a workbook, and Workbook: New lists templates",
+    sdk: true,
+    run: workbookTemplates,
   },
 ];
