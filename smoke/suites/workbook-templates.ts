@@ -3,7 +3,8 @@
 //   - a field of the form takes real key presses, Backspace and Tab included: the form is in the
 //     view's shadow root, where the app's keymap would otherwise take them (ui/common/mount.js);
 //   - New Workbook says why it can't, then makes the workbook and opens it, in front, as a
-//     workbook; the workbook says it was made from the template, and when that has changed;
+//     workbook; its message box takes Backspace, which the form's key handling must leave to
+//     the editor; the workbook says it was made from the template, and when that has changed;
 //   - Workbook: New lists the project's templates in a panel; typing narrows the list, and Enter
 //     opens the one picked.
 // What a template may declare, how a workbook is stamped from it and where its files go are unit
@@ -77,6 +78,15 @@ export async function workbookTemplates(cdp: Cdp): Promise<void> {
     assertEquals(JSON.parse(await Deno.readTextFile(`${dir}/Acme/inputs.json`)), { customer: "Acme", note: "hi" });
     assertEquals(await Deno.readTextFile(template), TEMPLATE, "the template is as it was");
     await cdp.waitFor(`!!(${madeView.button("scripts/hello.ts", "Run")})`); // its steps run
+
+    // Its message box, a Pulsar editor slotted into the view, takes Backspace: the form's fields
+    // get the browser's keys, and the editor must not.
+    const composer = `(${madeView.view}).element.querySelector(".tranquil-workbook-composer atom-text-editor")`;
+    await cdp.evalInAtom(`((${composer}).focus(), true)`);
+    await cdp.type("hix");
+    await cdp.press("Backspace");
+    assertEquals(await cdp.evalInAtom<string>(`(${composer}).getModel().getText()`), "hi");
+    await cdp.evalInAtom(`((${composer}).getModel().setText(""), true)`);
 
     // It says where it came from, and notices when the template changes.
     const origin = `(${madeView.view}).element.shadowRoot.querySelector("[data-origin]")`;

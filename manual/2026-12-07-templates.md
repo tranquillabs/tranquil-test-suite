@@ -25,8 +25,10 @@ Everything here is in **Tranquil Studio**, started with `yarn start` in tranquil
 - [ ] Double-click `new-task.workbook.md` in the file explorer. At the top is a box, **This is a
   template**, with three fields and a **New Workbook** button:
   - **Customer name**, empty, marked with a red `*`;
-  - **Plan**, a list offering **basic** and **pro**, with **pro** chosen;
+  - **Priority**, a list offering **low** and **high**, with **high** chosen;
   - **Note**, empty.
+- [ ] Each of the three fields has a thin outline, so you can see where it is, and ends inside
+  the box, level with the others. Click in one: its outline takes the theme's accent color.
 - [ ] The heading under it reads `New task: {{customer}}`, with the braces showing.
 - [ ] The card for `scripts/reads-inputs.ts` shows **reads files** and its **source**, and has no
   **Run** and no **Ask about this step** button.
@@ -38,7 +40,7 @@ Everything here is in **Tranquil Studio**, started with `yarn start` in tranquil
 - [ ] Click in **Customer name** and type `Acme Ltdd`. Press **Backspace**: it reads `Acme Ltd`.
 - [ ] Press **←** three times and type `X`: it reads `Acme XLtd`. Press **⌘A** and type `Acme`:
   the field holds only `Acme`.
-- [ ] Press **⌘A**, **⌘C**, then **Tab** twice: focus goes to **Plan**, then **Note**. Press
+- [ ] Press **⌘A**, **⌘C**, then **Tab** twice: focus goes to **Priority**, then **Note**. Press
   **⌘V**: **Note** reads `Acme`. Press **⇧Tab** twice: focus is back in **Customer name**.
 - [ ] With the cursor in a field, press **⌘⇧P**: the command palette opens. Press **Esc**.
 
@@ -49,17 +51,17 @@ Everything here is in **Tranquil Studio**, started with `yarn start` in tranquil
 
 ## 4. Making a workbook
 
-- [ ] Type `Acme` in **Customer name**, choose **basic** in **Plan**, set **Note** to `first`,
+- [ ] Type `Acme` in **Customer name**, choose **low** in **Priority**, set **Note** to `first`,
   and click **New Workbook**.
 - [ ] A new tab opens in front, named for today's date and the customer, such as
   `2026-12-07-Acme.workbook.md`. It is the rendered workbook, with a pencil pane control.
 - [ ] At its top: **Made from new-task · template unchanged**. Its heading is **New task: Acme**,
-  and its text says the customer is Acme, on the basic plan, with today's date and the time, and
+  and its text says the customer is Acme, the priority is low, with today's date and the time, and
   **Note: first**.
 - [ ] In the file explorer, beside the new file, is a folder of the same name holding
-  `inputs.json`. Double-click it: it holds `customer`, `plan` and `note` with your answers.
+  `inputs.json`. Double-click it: it holds `customer`, `priority` and `note` with your answers.
 - [ ] Click the pencil, **Edit Workbook**, on the new workbook. Its front matter has `from:`,
-  `from-hash:`, `customer:`, `plan:` and `note:`, and no `template:`, `name:` or `inputs:`.
+  `from-hash:`, `customer:`, `priority:` and `note:`, and no `template:`, `name:` or `inputs:`.
   Click **Show Workbook**.
 - [ ] Go back to the `new-task.workbook.md` tab: it is still open, still a template, and its
   heading still reads `New task: {{customer}}`. Its fields are back as they started.
@@ -71,7 +73,7 @@ Everything here is in **Tranquil Studio**, started with `yarn start` in tranquil
 
   ```text
   customer: Acme
-  plan: basic
+  priority: low
   note: first
   ```
 
