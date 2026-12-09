@@ -19,6 +19,15 @@ type EvalResult = {
   exceptionDetails?: { text?: string; exception?: { description?: string } };
 };
 
+/** The keys `press` knows by name: each one's code, its virtual key code, and the text it types. */
+const KEYS = {
+  Backspace: { code: "Backspace", vk: 8, text: undefined },
+  Tab: { code: "Tab", vk: 9, text: undefined },
+  Enter: { code: "Enter", vk: 13, text: "\r" },
+  ArrowLeft: { code: "ArrowLeft", vk: 37, text: undefined },
+} as const;
+export type Key = keyof typeof KEYS;
+
 /** Is a Tranquil dev instance answering on the CDP port? */
 export async function cdpAlive(): Promise<boolean> {
   try {
@@ -94,6 +103,34 @@ export class Cdp {
       );
     }
     return result.result?.value as T;
+  }
+
+  /**
+   * Presses a key in the window as the keyboard would, so the app's keymap sees it before
+   * whatever has focus does. `key` is one of KEYS or a single character.
+   */
+  async press(key: Key | string): Promise<void> {
+    const named = Object.hasOwn(KEYS, key) ? KEYS[key as Key] : null;
+    if (!named && [...key].length !== 1) throw new Error(`press: no key named ${key}`);
+    const event = named
+      ? { key, code: named.code, windowsVirtualKeyCode: named.vk, nativeVirtualKeyCode: named.vk, text: named.text }
+      : { key, text: key };
+    await this.#send("Input.dispatchKeyEvent", { type: "keyDown", ...event });
+    await this.#send("Input.dispatchKeyEvent", { type: "keyUp", ...event, text: undefined });
+  }
+
+  /**
+   * Makes the page behave as it does with the window in front, or stops. Without it, focus
+   * events fire only while the test window happens to be the front one, so a check that depends
+   * on them passes or fails by what else is on screen. Turn it off again when done.
+   */
+  async focusPage(on: boolean): Promise<void> {
+    await this.#send("Emulation.setFocusEmulationEnabled", { enabled: on });
+  }
+
+  /** Types `text`, a key press for each character. */
+  async type(text: string): Promise<void> {
+    for (const char of text) await this.press(char);
   }
 
   /** Poll `expression` until it returns a truthy value (or throw on timeout). */
